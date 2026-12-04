@@ -27,6 +27,8 @@
 - **概率校准与 OOD 守门不变式（TRAP-44）**：温度缩放（黄金分割 NLL 最小化）与 PAVA 保序融合降低校准集 ECE；对低信噪比、异常时长或低校准概率单集置 `ood_rejected=True` 并隔离出重排主池。
 - **RRF 通道缩放不变式（TRAP-50）**：RRF 仅基于校准相关性排名与时效排名计算 `w_rel / (k + r_rel) + w_fresh / (k + r_fresh)`，对任一通道乘以任意正倍数不改变融合排序。
 - **最大余额法守恒不变式（TRAP-24）**：对目标保量坑位数 `K` 与有效可用容量总和 `C`，分配结果严格满足 `sum(allocations.values()) == min(K, C)` 且不超过各主播余量上限。
+- **保量注入窗口联动不变式（TRAP-54）**：保量候选替换槽位时复用 M5 滑窗语义（`window_size-1` 个前驱内同题材/同作者命中上限），优先选择零违规且最靠前的可替换槽位（索引不低于 `min_slot_position-1`）；仅当不存在零违规槽位时才放宽到违规数最小的槽位，并在该插槽置 `floor_relaxed_window=true`。无候选或无可替换槽位导致的名额落空不强制占槽、不扣减账本。
+- **审计回执与实际序列一致不变式（TRAP-55）**：审计单的 `scatter_relaxed_steps`/`final_relaxed_steps` 与 `final_window_violation_slots` 必须由保量插入后的最终序列重放滑窗计算，禁止沿用 M5 阶段旧放宽计数；配额守恒三角严格成立 `floor_served_slots == sum(ledger_decrements) == sum(quota_allocations) == floor_effective_slots`。同一 `ScatterOutcome` 重跑注入为纯函数，序列与扣减完全一致，不重复扣减。
 - **乐观锁防覆盖不变式（TRAP-26）**：策略与配额账本更新携带陈旧版本号时必须抛出 `OptimisticLockError`（HTTP 接口映射为 `409 Conflict`），不修改既有数据。
 
 ## 4. HTTP 接口契约

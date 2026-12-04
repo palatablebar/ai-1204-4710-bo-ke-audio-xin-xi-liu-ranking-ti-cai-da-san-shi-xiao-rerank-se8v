@@ -101,6 +101,7 @@ class FeedTelemetryService:
             scatter_outcome=scatter_out,
             policy=floor_pol,
             commit_ledger=commit_state,
+            scatter_policy=scatter_pol,
         )
 
         receipt = build_audit_receipt(
@@ -114,6 +115,7 @@ class FeedTelemetryService:
             calibration=calib_out,
             scatter=scatter_out,
             floor=floor_out,
+            scatter_policy=scatter_pol,
         )
 
         if commit_state:
@@ -181,7 +183,10 @@ class FeedTelemetryService:
                 calib_out.kept, feed_size=req.feed_size, policy=scatter_pol
             )
             floor_out = self._floor_svc.apply_floor_and_commit(
-                scatter_out, policy=floor_pol, commit_ledger=commit_state
+                scatter_out,
+                policy=floor_pol,
+                commit_ledger=commit_state,
+                scatter_policy=scatter_pol,
             )
             receipt = build_audit_receipt(
                 policy_id=policy_rec.policy_id,
@@ -194,6 +199,7 @@ class FeedTelemetryService:
                 calibration=calib_out,
                 scatter=scatter_out,
                 floor=floor_out,
+                scatter_policy=scatter_pol,
             )
             if commit_state:
                 exposure_rows = [

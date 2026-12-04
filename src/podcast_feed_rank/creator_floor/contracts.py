@@ -68,6 +68,8 @@ class FloorFeedSlot:
     is_floor_slot: bool
     floor_source: str
     mmr_score: float
+    window_violation_count: int = 0
+    floor_relaxed_window: bool = False
 
     @property
     def episode_id(self) -> str:
@@ -98,6 +100,8 @@ class FloorFeedSlot:
             "freshness_score": round(
                 self.fused.calibrated.scored_candidate.freshness_item.freshness_score, 6
             ),
+            "window_violation_count": self.window_violation_count,
+            "floor_relaxed_window": self.floor_relaxed_window,
         }
 
 
@@ -110,3 +114,8 @@ class CreatorFloorOutcome:
     updated_ledger_versions: dict[str, int]
     floor_slots_served: int
     quota_conserved: bool
+    floor_injected_count: int = 0
+    floor_injection_relaxed: int = 0
+    final_relaxed_steps: int = 0
+    final_window_violations: int = 0
+    unmet_floor_slots: int = 0

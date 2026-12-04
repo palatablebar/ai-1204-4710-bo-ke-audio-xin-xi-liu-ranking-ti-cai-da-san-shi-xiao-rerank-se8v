@@ -129,6 +129,55 @@ def _window_violation_count(
     return violations
 
 
+def window_violation_count_at(
+    candidate: FusedCandidate,
+    preceding: list[FusedCandidate],
+    policy: TopicScatterPolicy,
+) -> int:
+    """候选若放在 preceding 之后，对滑窗（window_size-1 个前驱）造成的题材/作者违规数。
+
+    与 run_sliding_window_mmr 的硬约束口径一致：窗口内同题材/同作者命中数达到上限即计违规，
+    超出上限的每个额外命中累加，供保量注入阶段复用同一套窗口语义。
+    """
+    lookback = max(1, policy.window_size - 1)
+    window_slice = preceding[-lookback:] if preceding else []
+    topic_hits = sum(1 for item in window_slice if item.topic == candidate.topic)
+    creator_hits = sum(1 for item in window_slice if item.creator_id == candidate.creator_id)
+    violations = 0
+    if topic_hits >= policy.max_same_topic_in_window:
+        violations += topic_hits - policy.max_same_topic_in_window + 1
+    if creator_hits >= policy.max_same_creator_in_window:
+        violations += creator_hits - policy.max_same_creator_in_window + 1
+    return violations
+
+
+def evaluate_sequence_windows(
+    sequence: list[FusedCandidate],
+    policy: TopicScatterPolicy,
+) -> tuple[int, int]:
+    """对插入后的最终序列重放滑窗约束，返回 (放宽步数, 违规插槽总数)。
+
+    放宽步数：存在任意题材/作者窗口违规的位置数（含 M5 原生放宽与 M6 保量注入新增违规）。
+    违规插槽总数：所有位置上题材违规数与作者违规数之和，用于审计单量化打散破坏程度。
+    """
+    lookback = max(1, policy.window_size - 1)
+    relaxed_steps = 0
+    violation_slots = 0
+    for idx, candidate in enumerate(sequence):
+        window_slice = sequence[max(0, idx - lookback):idx]
+        topic_hits = sum(1 for item in window_slice if item.topic == candidate.topic)
+        creator_hits = sum(1 for item in window_slice if item.creator_id == candidate.creator_id)
+        count = 0
+        if topic_hits >= policy.max_same_topic_in_window:
+            count += topic_hits - policy.max_same_topic_in_window + 1
+        if creator_hits >= policy.max_same_creator_in_window:
+            count += creator_hits - policy.max_same_creator_in_window + 1
+        if count > 0:
+            relaxed_steps += 1
+            violation_slots += count
+    return relaxed_steps, violation_slots
+
+
 def run_sliding_window_mmr(
     fused_candidates: list[FusedCandidate],
     feed_size: int,

@@ -13,6 +13,10 @@ from podcast_feed_rank.ips_ctr_model.service import IpsCtrModelService
 from podcast_feed_rank.listener_context.contracts import ListenerContextRequest
 from podcast_feed_rank.listener_context.service import ListenerContextService
 from podcast_feed_rank.prob_calibrator.service import ProbCalibratorService
+from podcast_feed_rank.topic_scatter.mmr_rrf_reranker import (
+    evaluate_sequence_windows,
+    window_violation_count_at,
+)
 from podcast_feed_rank.topic_scatter.service import TopicScatterService
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -110,6 +114,38 @@ class TestTopicScatter(unittest.TestCase):
         calibrated = self._build_calibrated_pool()
         with self.assertRaises(ValueError):
             self.scatter_svc.rerank_candidates(calibrated, feed_size=5, freshness_scale=0.0)
+
+    def test_window_violation_count_at_detects_topic_and_creator_clash(self) -> None:
+        """窗口核验工具对题材/作者撞窗给出与 M5 硬约束同口径的违规计数。"""
+        policy = self.scatter_svc.load_policy()
+        fused = {item.episode_id: item for item in self.scatter_svc.fuse_only(self._build_calibrated_pool())}
+        # ep_1001 与 ep_1002 同为 cr_silicon_pulse/tech_ai
+        preceding = [fused["ep_1001"]]
+        clash = window_violation_count_at(fused["ep_1002"], preceding, policy)
+        # 同题材 + 同作者各计一次违规
+        self.assertGreaterEqual(clash, 2)
+        # 异题材异作者零违规
+        safe = window_violation_count_at(fused["ep_1007"], preceding, policy)
+        self.assertEqual(safe, 0)
+        # 空前驱不违规
+        self.assertEqual(window_violation_count_at(fused["ep_1001"], [], policy), 0)
+
+    def test_evaluate_sequence_windows_replays_full_sequence(self) -> None:
+        """全序列重放返回的放宽步数与违规插槽数可量化同质序列的打散破坏程度。"""
+        policy = self.scatter_svc.load_policy()
+        fused = {item.episode_id: item for item in self.scatter_svc.fuse_only(self._build_calibrated_pool())}
+        # 干净序列：题材/作者在窗口内互不重复
+        clean = [fused[eid] for eid in ["ep_1001", "ep_1007", "ep_1014", "ep_1012", "ep_1005"]]
+        relaxed, violations = evaluate_sequence_windows(clean, policy)
+        self.assertEqual(relaxed, 0)
+        self.assertEqual(violations, 0)
+
+        # 污染序列：连续同作者同题材单集必然触发违规
+        polluted = [fused[eid] for eid in ["ep_1001", "ep_1002", "ep_1007", "ep_1013", "ep_1012"]]
+        relaxed_p, violations_p = evaluate_sequence_windows(polluted, policy)
+        self.assertGreater(relaxed_p, 0)
+        self.assertGreater(violations_p, 0)
+        self.assertLessEqual(relaxed_p, violations_p)
 
 
 if __name__ == "__main__":

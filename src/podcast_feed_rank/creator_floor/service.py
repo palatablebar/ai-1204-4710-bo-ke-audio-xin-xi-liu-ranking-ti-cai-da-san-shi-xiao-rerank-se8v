@@ -13,7 +13,10 @@ from podcast_feed_rank.creator_floor.quota_allocator import (
     apply_creator_floor_injection,
     build_allocation_plan,
 )
-from podcast_feed_rank.topic_scatter.contracts import ScatterOutcome
+from podcast_feed_rank.topic_scatter.contracts import (
+    ScatterOutcome,
+    TopicScatterPolicy,
+)
 
 
 class CreatorFloorService:
@@ -47,8 +50,10 @@ class CreatorFloorService:
         scatter_outcome: ScatterOutcome,
         policy: CreatorFloorPolicy | None = None,
         commit_ledger: bool = True,
+        scatter_policy: TopicScatterPolicy | None = None,
     ) -> CreatorFloorOutcome:
         active_policy = policy or self.load_policy()
+        active_scatter_policy = scatter_policy or self._load_scatter_policy()
         ledgers = self._store.list_creator_ledgers()
         ledger_by_id = {row.creator_id: row for row in ledgers}
 
@@ -68,10 +73,16 @@ class CreatorFloorService:
             ledgers=ledgers,
             available_episode_counts=available_counts,
         )
-        final_slots, decrements = apply_creator_floor_injection(
+        (
+            final_slots,
+            decrements,
+            reconciled_plan,
+            injection_stats,
+        ) = apply_creator_floor_injection(
             scatter_outcome=scatter_outcome,
             plan=plan,
-            policy=active_policy,
+            floor_policy=active_policy,
+            scatter_policy=active_scatter_policy,
         )
 
         updated_versions: dict[str, int] = {}
@@ -91,16 +102,30 @@ class CreatorFloorService:
             }
 
         served_count = sum(1 for slot in final_slots if slot.is_floor_slot)
-        conserved = plan.conserved and (served_count == sum(decrements.values()))
+        # 守恒：实际服务量 == 账本扣减量 == 对账后计划生效量；重跑同一输入结果幂等不重复扣减
+        conserved = (
+            reconciled_plan.conserved
+            and served_count == sum(decrements.values())
+            and served_count == reconciled_plan.effective_total_slots
+        )
         return CreatorFloorOutcome(
             policy_version=active_policy.policy_version,
-            allocation_plan=plan,
+            allocation_plan=reconciled_plan,
             final_slots=final_slots,
             ledger_decrements=decrements,
             updated_ledger_versions=updated_versions,
             floor_slots_served=served_count,
             quota_conserved=conserved,
+            floor_injected_count=injection_stats["floor_injected_count"],
+            floor_injection_relaxed=injection_stats["floor_injection_relaxed"],
+            final_relaxed_steps=injection_stats["final_relaxed_steps"],
+            final_window_violations=injection_stats["final_window_violations"],
+            unmet_floor_slots=injection_stats["unmet_floor_slots"],
         )
+
+    def _load_scatter_policy(self) -> TopicScatterPolicy:
+        record = self._store.get_active_policy(self._policy_id)
+        return TopicScatterPolicy.from_config(record.config, record.policy_version)
 
     @staticmethod
     def compute_hamilton_allocation(

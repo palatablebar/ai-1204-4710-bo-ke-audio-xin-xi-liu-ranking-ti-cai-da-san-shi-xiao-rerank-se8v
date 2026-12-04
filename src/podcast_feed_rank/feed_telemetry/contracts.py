@@ -52,6 +52,11 @@ class FeedAuditReceipt:
     floor_served_slots: int
     quota_conserved: bool
     version_lineage_consistent: bool
+    final_relaxed_steps: int = 0
+    final_window_violation_slots: int = 0
+    floor_injected_count: int = 0
+    floor_injection_relaxed: int = 0
+    unmet_floor_slots: int = 0
     stage_attritions: tuple[StageAttritionRecord, ...] = ()
     dropped_episode_reasons: dict[str, str] = field(default_factory=dict)
     quota_allocations: dict[str, int] = field(default_factory=dict)
@@ -83,6 +88,11 @@ class FeedAuditReceipt:
             "floor_served_slots": self.floor_served_slots,
             "quota_conserved": self.quota_conserved,
             "version_lineage_consistent": self.version_lineage_consistent,
+            "final_relaxed_steps": self.final_relaxed_steps,
+            "final_window_violation_slots": self.final_window_violation_slots,
+            "floor_injected_count": self.floor_injected_count,
+            "floor_injection_relaxed": self.floor_injection_relaxed,
+            "unmet_floor_slots": self.unmet_floor_slots,
             "stage_attritions": [item.to_dict() for item in self.stage_attritions],
             "dropped_episode_reasons": dict(sorted(self.dropped_episode_reasons.items())),
             "quota_allocations": dict(sorted(self.quota_allocations.items())),
