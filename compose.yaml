@@ -1,0 +1,18 @@
+services:
+  podcast-feed-rank:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "18210:8000"
+    environment:
+      PYTHONPATH: /app/src
+      PODCAST_FEED_DB: /app/data/podcast_feed.sqlite3
+      PODCAST_POLICY_PATH: /app/configs/feed_policy.json
+      PODCAST_SAMPLE_DIR: /app/sample_data
+    volumes:
+      - podcast_feed_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  podcast_feed_data:

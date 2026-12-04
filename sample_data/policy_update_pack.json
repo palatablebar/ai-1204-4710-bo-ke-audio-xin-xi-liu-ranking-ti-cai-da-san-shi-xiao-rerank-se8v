@@ -1,0 +1,37 @@
+{
+  "policy_update": {
+    "policy_id": "podcast_feed_default",
+    "new_policy_version": "v2.0.0-fresh-boost",
+    "expected_lock_version": 1,
+    "overrides": {
+      "freshness": {
+        "news_expiry_hours": 18.0,
+        "surge_boost": 0.45,
+        "active_surge_topics": ["science_lab", "urban_life"]
+      },
+      "topic_scatter": {
+        "rrf_weight_relevance": 0.52,
+        "rrf_weight_freshness": 0.48,
+        "mmr_lambda": 0.55,
+        "max_same_topic_in_window": 1
+      },
+      "creator_floor": {
+        "floor_slot_ratio": 0.375,
+        "min_floor_slots": 3,
+        "max_floor_slots": 4
+      }
+    }
+  },
+  "quota_refills": [
+    {
+      "creator_id": "cr_nova_fm",
+      "delta_impressions": 15,
+      "expected_version": 1
+    },
+    {
+      "creator_id": "cr_city_walk",
+      "delta_impressions": 10,
+      "expected_version": 1
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "requests": [
+    {
+      "request_id": "req_morning_001",
+      "listener_id": "u_commute_01",
+      "request_ts": 1763452800,
+      "scene": "commute",
+      "preferred_duration_sec": 2100,
+      "feed_size": 8,
+      "candidate_episode_ids": [
+        "ep_1001", "ep_1002", "ep_1003", "ep_1004", "ep_1005",
+        "ep_1006", "ep_1007", "ep_1008", "ep_1009", "ep_1010",
+        "ep_1011", "ep_1012", "ep_1013", "ep_1014", "ep_1015"
+      ]
+    },
+    {
+      "request_id": "req_evening_002",
+      "listener_id": "u_night_02",
+      "request_ts": 1763453100,
+      "scene": "sleep",
+      "preferred_duration_sec": 2600,
+      "feed_size": 8,
+      "candidate_episode_ids": [
+        "ep_1001", "ep_1002", "ep_1003", "ep_1005", "ep_1006",
+        "ep_1007", "ep_1008", "ep_1009", "ep_1010", "ep_1012",
+        "ep_1013", "ep_1015"
+      ]
+    },
+    {
+      "request_id": "req_workout_003",
+      "listener_id": "u_runner_03",
+      "request_ts": 1763453400,
+      "scene": "workout",
+      "preferred_duration_sec": 2200,
+      "feed_size": 6,
+      "candidate_episode_ids": [
+        "ep_1001", "ep_1003", "ep_1006", "ep_1007", "ep_1008",
+        "ep_1009", "ep_1011", "ep_1013", "ep_1014", "ep_1015"
+      ]
+    }
+  ]
+}

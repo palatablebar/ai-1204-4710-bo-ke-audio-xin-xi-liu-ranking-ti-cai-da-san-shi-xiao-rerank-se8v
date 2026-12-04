@@ -1,0 +1,106 @@
+{
+  "scenario_name": "dirty_and_degraded_feed_audit",
+  "future_leakage_logs": [
+    {
+      "listener_id": "u_commute_01",
+      "episode_id": "ep_future_9901",
+      "topic": "comedy_chat",
+      "creator_id": "cr_laugh_lane",
+      "event_ts": 1763499999,
+      "listened_sec": 1800,
+      "duration_sec": 1800,
+      "completed": true,
+      "scene": "commute"
+    },
+    {
+      "listener_id": "u_commute_01",
+      "episode_id": "ep_future_9902",
+      "topic": "comedy_chat",
+      "creator_id": "cr_laugh_lane",
+      "event_ts": 1763510000,
+      "listened_sec": 1750,
+      "duration_sec": 1800,
+      "completed": true,
+      "scene": "commute"
+    }
+  ],
+  "dirty_episodes": [
+    {
+      "episode_id": "ep_dirty_extreme_pos",
+      "title": "极端正Logit压力测试单集",
+      "creator_id": "cr_silicon_pulse",
+      "creator_tier": "established",
+      "topic": "tech_ai",
+      "subtopics": ["stress_test"],
+      "publish_ts": 1763452200,
+      "duration_sec": 2200,
+      "is_news": false,
+      "audio_snr_db": 34.0,
+      "logged_position": 2,
+      "logged_ctr": 0.16,
+      "logged_completion": 0.78,
+      "base_logit_offset": 300.0
+    },
+    {
+      "episode_id": "ep_dirty_extreme_neg",
+      "title": "极端负Logit低置信单集",
+      "creator_id": "cr_laugh_lane",
+      "creator_tier": "established",
+      "topic": "comedy_chat",
+      "subtopics": ["low_signal"],
+      "publish_ts": 1763449000,
+      "duration_sec": 2100,
+      "is_news": false,
+      "audio_snr_db": 30.5,
+      "logged_position": 9,
+      "logged_ctr": 0.02,
+      "logged_completion": 0.15,
+      "base_logit_offset": -300.0
+    },
+    {
+      "episode_id": "ep_dirty_ood_noise",
+      "title": "严重底噪与异常超长静音单集",
+      "creator_id": "cr_spam_bot",
+      "creator_tier": "emerging",
+      "topic": "urban_life",
+      "subtopics": ["corrupted_audio"],
+      "publish_ts": 1763452500,
+      "duration_sec": 18500,
+      "is_news": false,
+      "audio_snr_db": 4.2,
+      "logged_position": 10,
+      "logged_ctr": 0.005,
+      "logged_completion": 0.04,
+      "base_logit_offset": -2.5
+    },
+    {
+      "episode_id": "ep_dirty_clock_skew",
+      "title": "发布时间超前异常单集",
+      "creator_id": "cr_nova_fm",
+      "creator_tier": "emerging",
+      "topic": "tech_ai",
+      "subtopics": ["clock_skew"],
+      "publish_ts": 1763459999,
+      "duration_sec": 1900,
+      "is_news": false,
+      "audio_snr_db": 33.1,
+      "logged_position": 5,
+      "logged_ctr": 0.11,
+      "logged_completion": 0.72,
+      "base_logit_offset": 0.15
+    }
+  ],
+  "request": {
+    "request_id": "req_degraded_901",
+    "listener_id": "u_commute_01",
+    "request_ts": 1763452800,
+    "scene": "commute",
+    "preferred_duration_sec": 2100,
+    "feed_size": 6,
+    "candidate_episode_ids": [
+      "ep_1001", "ep_1003", "ep_1004", "ep_1006", "ep_1007", "ep_1008",
+      "ep_dirty_extreme_pos", "ep_dirty_extreme_neg",
+      "ep_dirty_ood_noise", "ep_dirty_clock_skew"
+    ]
+  }
+}

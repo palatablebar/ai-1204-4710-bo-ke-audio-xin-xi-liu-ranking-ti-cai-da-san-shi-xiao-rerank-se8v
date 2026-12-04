@@ -1,0 +1,96 @@
+{
+  "policy_id": "podcast_feed_default",
+  "policy_version": "v1.0.0",
+  "description": "默认播客音频信息流精排、校准与时效题材重排策略",
+  "freshness": {
+    "windows": [
+      {"label": "breaking_hot", "start_hour": 0.0, "end_hour": 2.0, "decay_factor": 1.00},
+      {"label": "same_day", "start_hour": 2.0, "end_hour": 12.0, "decay_factor": 0.90},
+      {"label": "two_day", "start_hour": 12.0, "end_hour": 48.0, "decay_factor": 0.76},
+      {"label": "weekly", "start_hour": 48.0, "end_hour": 168.0, "decay_factor": 0.58},
+      {"label": "monthly", "start_hour": 168.0, "end_hour": 720.0, "decay_factor": 0.36},
+      {"label": "evergreen_archive", "start_hour": 720.0, "end_hour": null, "decay_factor": 0.22}
+    ],
+    "news_expiry_hours": 36.0,
+    "surge_window_hours": 6.0,
+    "surge_boost": 0.25,
+    "active_surge_topics": ["tech_ai", "finance_macro"]
+  },
+  "ips_model": {
+    "propensity_floor": 0.08,
+    "position_propensities": {
+      "1": 1.00,
+      "2": 0.78,
+      "3": 0.62,
+      "4": 0.50,
+      "5": 0.41,
+      "6": 0.34,
+      "7": 0.28,
+      "8": 0.23,
+      "9": 0.19,
+      "10": 0.16
+    },
+    "weights": {
+      "topic_affinity": 1.45,
+      "listener_completion": 1.15,
+      "ips_ctr_signal": 1.60,
+      "ips_completion_signal": 1.35,
+      "duration_fit": 0.75,
+      "audio_quality": 0.85,
+      "scene_bonus": 0.60,
+      "freshness_prior": 0.50
+    },
+    "logit_scale": 1.0,
+    "bias": -1.10
+  },
+  "calibration": {
+    "temperature": 1.65,
+    "isotonic_weight": 0.35,
+    "ece_bins": 10,
+    "min_confidence_prob": 0.12,
+    "ood_zscore_threshold": 3.5,
+    "feature_baselines": {
+      "duration_sec": {"mean": 2400.0, "std": 950.0},
+      "audio_snr_db": {"mean": 32.0, "std": 5.5},
+      "raw_logit": {"mean": 0.4, "std": 2.8}
+    },
+    "calibration_samples": [
+      {"raw_prob": 0.08, "label": 0},
+      {"raw_prob": 0.14, "label": 0},
+      {"raw_prob": 0.22, "label": 0},
+      {"raw_prob": 0.31, "label": 0},
+      {"raw_prob": 0.38, "label": 1},
+      {"raw_prob": 0.49, "label": 0},
+      {"raw_prob": 0.56, "label": 1},
+      {"raw_prob": 0.65, "label": 0},
+      {"raw_prob": 0.74, "label": 1},
+      {"raw_prob": 0.82, "label": 1},
+      {"raw_prob": 0.89, "label": 1},
+      {"raw_prob": 0.94, "label": 0},
+      {"raw_prob": 0.97, "label": 1},
+      {"raw_prob": 0.99, "label": 1}
+    ]
+  },
+  "topic_scatter": {
+    "rrf_k": 40,
+    "rrf_weight_relevance": 0.68,
+    "rrf_weight_freshness": 0.32,
+    "mmr_lambda": 0.65,
+    "window_size": 4,
+    "max_same_topic_in_window": 1,
+    "max_same_creator_in_window": 1,
+    "same_creator_similarity": 0.85,
+    "same_topic_similarity": 0.60
+  },
+  "creator_floor": {
+    "floor_slot_ratio": 0.25,
+    "min_floor_slots": 2,
+    "max_floor_slots": 4,
+    "min_slot_position": 2,
+    "default_creator_weights": {
+      "cr_nova_fm": 0.45,
+      "cr_midnight_lab": 0.35,
+      "cr_city_walk": 0.20
+    }
+  }
+}
